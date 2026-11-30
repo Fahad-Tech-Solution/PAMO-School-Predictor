@@ -12,6 +12,7 @@ export type PredictorActionState = {
   message: string;
   fieldErrors?: Record<string, string[]>;
   results?: PredictorSchoolResult[];
+  mode?: "suggest" | "compare";
 };
 
 export async function runPredictorAction(
@@ -29,9 +30,10 @@ export async function runPredictorAction(
   }
 
   const uniqueSchoolIds = [...new Set(parsed.data.schoolIds)];
+  const suggestMode = uniqueSchoolIds.length === 0;
 
   try {
-    const results = await runPredictor({
+    const { results, mode, scoredSchoolCount } = await runPredictor({
       homeState: parsed.data.homeState,
       bcpGpa: parsed.data.bcpGpa,
       overallGpa: parsed.data.overallGpa,
@@ -44,14 +46,24 @@ export async function runPredictorAction(
     if (results.length === 0) {
       return {
         ok: false,
-        message: "None of the selected schools could be found.",
+        message: suggestMode
+          ? "No active schools are available to suggest."
+          : "None of the selected schools could be found.",
       };
     }
 
+    const message =
+      mode === "suggest"
+        ? scoredSchoolCount > results.length
+          ? `Suggested top ${results.length} of ${scoredSchoolCount} active schools from your profile.`
+          : `Suggested ${results.length} active school${results.length === 1 ? "" : "s"} from your profile.`
+        : `Compared historical applications across ${results.length} school${results.length === 1 ? "" : "s"}.`;
+
     return {
       ok: true,
-      message: `Compared historical applications across ${results.length} school${results.length === 1 ? "" : "s"}.`,
+      message,
       results,
+      mode,
     };
   } catch (error) {
     console.error("[predictor]", error);

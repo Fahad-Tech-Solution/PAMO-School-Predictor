@@ -4,8 +4,10 @@ import {
   coerceDateOnly,
   formatDateInput,
   formatDateOnly,
+  maskUsDateInput,
   parseDateOnlyInput,
   parseUsDateInput,
+  usDateInputError,
 } from "@/lib/applications/dates";
 
 describe("parseDateOnlyInput", () => {
@@ -78,5 +80,44 @@ describe("formatDateOnly", () => {
       "2025",
     );
     expect(formatDateOnly(null)).toBe("—");
+  });
+});
+
+describe("maskUsDateInput", () => {
+  it("inserts slashes as digits are typed", () => {
+    expect(maskUsDateInput("0")).toBe("0");
+    expect(maskUsDateInput("06")).toBe("06");
+    expect(maskUsDateInput("062")).toBe("06/2");
+    expect(maskUsDateInput("0628")).toBe("06/28");
+    expect(maskUsDateInput("06282026")).toBe("06/28/2026");
+  });
+
+  it("strips non-digits and caps at 8 digits", () => {
+    expect(maskUsDateInput("06/28/2026")).toBe("06/28/2026");
+    expect(maskUsDateInput("06-28-2026abc")).toBe("06/28/2026");
+    expect(maskUsDateInput("0628202699")).toBe("06/28/2026");
+  });
+});
+
+describe("usDateInputError", () => {
+  it("allows blank optional dates", () => {
+    expect(usDateInputError("")).toBeNull();
+    expect(usDateInputError(null)).toBeNull();
+  });
+
+  it("validates month, day, year on complete input", () => {
+    expect(usDateInputError("06/28/2026")).toBeNull();
+    expect(usDateInputError("13/01/2026")).toBe(
+      "Month must be between 01 and 12.",
+    );
+    expect(usDateInputError("02/31/2026")).toBe(
+      "Enter a valid day for that month.",
+    );
+    expect(usDateInputError("06/28/1999")).toBe(
+      "Year must be 2000 or later.",
+    );
+    expect(usDateInputError("06/28")).toBe(
+      "Enter a complete date as mm/dd/yyyy.",
+    );
   });
 });

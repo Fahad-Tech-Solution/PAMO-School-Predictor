@@ -79,8 +79,8 @@ export const predictorFormSchema = z
     greScore: z.any().transform(optionalGre),
     schoolIds: z
       .array(z.string().uuid())
-      .min(1, "Select at least one school.")
-      .max(MAX_SCHOOLS, `Select at most ${MAX_SCHOOLS} schools.`),
+      .max(MAX_SCHOOLS, `Select at most ${MAX_SCHOOLS} schools.`)
+      .default([]),
   })
   .superRefine((data, ctx) => {
     const hasNumeric =

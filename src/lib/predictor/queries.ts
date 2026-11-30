@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 
 import { createDb } from "@/db";
 import { applicants, applications, schools } from "@/db/schema";
@@ -46,6 +46,21 @@ export async function loadSchoolsByIds(
   return unique
     .map((id) => byId.get(id))
     .filter((r): r is SchoolMeta => Boolean(r));
+}
+
+/** Active schools only — used when the predictor suggests without a focus list. */
+export async function loadActiveSchools(): Promise<SchoolMeta[]> {
+  const db = createDb();
+  return db
+    .select({
+      id: schools.id,
+      name: schools.name,
+      state: schools.state,
+      isActive: schools.isActive,
+    })
+    .from(schools)
+    .where(eq(schools.isActive, true))
+    .orderBy(asc(schools.name));
 }
 
 /**

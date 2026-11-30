@@ -321,6 +321,16 @@ export async function updateApplication(
     return fail("Application not found.");
   }
 
+  const [existingApplicant] = await db
+    .select()
+    .from(applicants)
+    .where(eq(applicants.id, existing.applicantId))
+    .limit(1);
+
+  if (!existingApplicant) {
+    return fail("Applicant not found.");
+  }
+
   const schoolRows = await loadSchoolsForIds([parsed.data.schoolId]);
   if (schoolRows.length !== 1) {
     return fail("Selected school was not found.", {
@@ -339,6 +349,19 @@ export async function updateApplication(
     providedAcceptedAt: parsed.data.acceptedAt,
   });
 
+  const now = new Date();
+
+  const [updatedApplicant] = await db
+    .update(applicants)
+    .set({
+      homeState: parsed.data.homeState,
+      lastName: parsed.data.lastName,
+      firstName: parsed.data.firstName,
+      updatedAt: now,
+    })
+    .where(eq(applicants.id, existing.applicantId))
+    .returning();
+
   const [updated] = await db
     .update(applications)
     .set({
@@ -354,12 +377,35 @@ export async function updateApplication(
       status,
       waitlistedAt,
       acceptedAt,
-      updatedAt: new Date(),
+      updatedAt: now,
     })
     .where(eq(applications.id, applicationId))
     .returning();
 
+  const linkedApps = await db
+    .select({
+      id: applications.id,
+      schoolId: applications.schoolId,
+    })
+    .from(applications)
+    .where(eq(applications.applicantId, existing.applicantId));
+  const schoolIds = [
+    ...new Set([
+      existing.schoolId,
+      parsed.data.schoolId,
+      ...linkedApps.map((row) => row.schoolId),
+    ]),
+  ];
+
   after(async () => {
+    await writeAuditLog({
+      userId: admin.id,
+      action: "UPDATE APPLICANT",
+      entityType: "applicant",
+      entityId: existing.applicantId,
+      oldValues: existingApplicant,
+      newValues: updatedApplicant,
+    });
     await writeAuditLog({
       userId: admin.id,
       action: "UPDATE APPLICATION",
@@ -368,16 +414,18 @@ export async function updateApplication(
       oldValues: existing,
       newValues: updated,
     });
-    await invalidateSchoolStatsCache(existing.schoolId, parsed.data.schoolId);
+    await invalidateSchoolStatsCache(...schoolIds);
     await invalidateDashboardCountsCache();
     await invalidateApplicationListCountsCache();
     revalidatePath("/applications");
     revalidatePath("/dashboard");
     revalidatePath(`/applications/${applicationId}`);
     revalidatePath(`/applicants/${existing.applicantId}`);
-    revalidatePath(`/schools/${existing.schoolId}`);
-    if (parsed.data.schoolId !== existing.schoolId) {
-      revalidatePath(`/schools/${parsed.data.schoolId}`);
+    for (const app of linkedApps) {
+      revalidatePath(`/applications/${app.id}`);
+    }
+    for (const schoolId of schoolIds) {
+      revalidatePath(`/schools/${schoolId}`);
     }
   });
 

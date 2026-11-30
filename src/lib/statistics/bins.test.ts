@@ -5,6 +5,7 @@ import {
   buildGpaBins,
   buildGreBins,
   countAttempts,
+  countByCalendarMonth,
   countByMonth,
   countIntoBins,
   countOutcomes,
@@ -141,5 +142,19 @@ describe("month date bins", () => {
       { label: "Nov 2025", count: 0 },
       { label: "Dec 2025", count: 1 },
     ]);
+  });
+
+  it("rolls dates into Jan–Dec across years", () => {
+    const counts = countByCalendarMonth([
+      new Date("2019-06-01T12:00:00.000Z"),
+      new Date("2020-06-15T12:00:00.000Z"),
+      new Date("2026-06-30T12:00:00.000Z"),
+      new Date("2025-10-19T12:00:00.000Z"),
+    ]);
+    expect(counts).toHaveLength(12);
+    expect(counts[0]).toEqual({ label: "Jan", count: 0 });
+    expect(counts[5]).toEqual({ label: "Jun", count: 3 });
+    expect(counts[9]).toEqual({ label: "Oct", count: 1 });
+    expect(counts[11]).toEqual({ label: "Dec", count: 0 });
   });
 });

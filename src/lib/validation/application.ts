@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { coerceDateOnly } from "@/lib/applications/dates";
+import { coerceDateOnly, usDateInputError } from "@/lib/applications/dates";
 import { US_STATE_CODES } from "@/lib/geo/us-states";
 import { applicantNameFieldsSchema } from "@/lib/validation/applicant";
 
@@ -68,11 +68,20 @@ function optionalDateOnly(value: unknown, ctx: z.RefinementCtx) {
   if (value === null || value === undefined) return null;
   if (typeof value === "string" && !value.trim()) return null;
 
+  const message = usDateInputError(value);
+  if (message) {
+    ctx.addIssue({
+      code: "custom",
+      message,
+    });
+    return z.NEVER;
+  }
+
   const parsed = coerceDateOnly(value);
   if (!parsed) {
     ctx.addIssue({
       code: "custom",
-      message: "Enter a valid date.",
+      message: "Enter a valid date as mm/dd/yyyy.",
     });
     return z.NEVER;
   }
@@ -216,9 +225,23 @@ export const createApplicationWithApplicantSchema =
 export const createApplicationForApplicantSchema =
   multiSchoolApplicationFieldsSchema;
 
-export const updateApplicationSchema = applicationFieldsSchema;
+/** Edit one application and its applicant identity/home state in a single save. */
+export const updateApplicationSchema = z
+  .object({
+    schoolId: z.string().uuid("Select a school."),
+    ...academicFields,
+    ...interviewResultsFields,
+    ...statusDateFields,
+    ...attemptAndStatusFields,
+    homeState: z.enum(US_STATE_CODES, {
+      message: "Select a valid US state or territory.",
+    }),
+    ...applicantNameFieldsSchema.shape,
+  })
+  .superRefine(refineTimelineOrder);
 
 export type ApplicationFieldsValues = z.input<typeof applicationFieldsSchema>;
+export type UpdateApplicationValues = z.input<typeof updateApplicationSchema>;
 export type MultiSchoolApplicationFieldsValues = z.input<
   typeof multiSchoolApplicationFieldsSchema
 >;

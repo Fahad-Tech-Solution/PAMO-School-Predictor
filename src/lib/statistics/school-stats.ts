@@ -13,7 +13,7 @@ import {
 } from "@/lib/redis/cache";
 import {
   countAttempts,
-  countByMonth,
+  countByCalendarMonth,
   countIntoBins,
   countOutcomes,
   countResidency,
@@ -22,6 +22,11 @@ import {
   PCE_BINS,
   type ChartDatum,
 } from "@/lib/statistics/bins";
+import {
+  computeResidencyAcceptanceStats,
+  emptyResidencyAcceptance,
+  type ResidencyAcceptanceStats,
+} from "@/lib/statistics/residency-acceptance";
 import {
   computeWaitlistJourneyStats,
   emptyWaitlistJourney,
@@ -33,6 +38,7 @@ export type SchoolStatistics = {
   requiresGre: boolean;
   totalApplications: number;
   residency: ChartDatum[];
+  residencyAcceptance: ResidencyAcceptanceStats;
   outcomes: ChartDatum[];
   attempts: ChartDatum[];
   bcpGpa: ChartDatum[];
@@ -126,6 +132,7 @@ async function computeSchoolStatistics(
     requiresGre: school.requiresGre,
     totalApplications: 0,
     residency: countResidency([]),
+    residencyAcceptance: emptyResidencyAcceptance,
     outcomes: countOutcomes([]),
     attempts: countAttempts([]),
     bcpGpa: countIntoBins([], GPA_BINS),
@@ -146,6 +153,10 @@ async function computeSchoolStatistics(
   const residencies = rows.map((row) =>
     deriveResidency(row.homeState, school.state),
   );
+  const residencyOutcomeRows = rows.map((row, index) => ({
+    residency: residencies[index]!,
+    status: row.status,
+  }));
   const statuses = rows.map((row) => row.status);
   const attempts = rows.map((row) => row.applicationAttempt);
 
@@ -176,6 +187,7 @@ async function computeSchoolStatistics(
     requiresGre: school.requiresGre,
     totalApplications,
     residency: countResidency(residencies),
+    residencyAcceptance: computeResidencyAcceptanceStats(residencyOutcomeRows),
     outcomes: countOutcomes(statuses),
     attempts: countAttempts(attempts),
     bcpGpa: countIntoBins(bcpValues, GPA_BINS),
@@ -183,8 +195,8 @@ async function computeSchoolStatistics(
     scienceGpa: countIntoBins(scienceValues, GPA_BINS),
     pceHours: countIntoBins(pceValues, PCE_BINS),
     greScore: countIntoBins(greValues, GRE_BINS),
-    interviewDates: countByMonth(interviewDates),
-    resultsDates: countByMonth(resultsDates),
+    interviewDates: countByCalendarMonth(interviewDates),
+    resultsDates: countByCalendarMonth(resultsDates),
     waitlistJourney: computeWaitlistJourneyStats(rows),
     averages: {
       bcpGpa: average(bcpValues),

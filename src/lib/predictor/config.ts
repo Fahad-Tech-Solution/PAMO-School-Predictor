@@ -19,8 +19,14 @@ export const SIMILARITY_MAX_DISTANCE = 0.35;
 /** Cap neighbors per school after distance filter. */
 export const MAX_NEIGHBORS = 100;
 
-/** Max schools per predictor run. */
+/** Max schools when the user optionally focuses the comparison. */
 export const MAX_SCHOOLS = 30;
+
+/**
+ * Cap ranked suggestions when schoolIds is empty (all active schools scored).
+ * Full ranking still runs; only the top N are returned to the UI.
+ */
+export const MAX_SUGGEST_RESULTS = 50;
 
 export const FEATURE_WEIGHTS = {
   bcpGpa: 1,

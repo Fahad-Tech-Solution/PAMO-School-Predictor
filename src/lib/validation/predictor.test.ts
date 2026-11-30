@@ -18,7 +18,7 @@ describe("gpaSchema", () => {
 });
 
 describe("predictorFormSchema", () => {
-  it("requires home state, at least one school, and one numeric feature", () => {
+  it("requires home state and one numeric feature; schools are optional", () => {
     const ok = predictorFormSchema.safeParse({
       homeState: "CA",
       bcpGpa: "3.50",
@@ -64,7 +64,10 @@ describe("predictorFormSchema", () => {
       greScore: "",
       schoolIds: [],
     });
-    expect(noSchools.success).toBe(false);
+    expect(noSchools.success).toBe(true);
+    if (noSchools.success) {
+      expect(noSchools.data.schoolIds).toEqual([]);
+    }
   });
 
   it("rejects invalid GPA, non-integer PCE, and out-of-range GRE", () => {

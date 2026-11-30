@@ -18,20 +18,24 @@ function evidenceClass(evidence: PredictorSchoolResult["evidence"]) {
 export function PredictorResults({
   results,
   message,
+  mode,
 }: {
   results: PredictorSchoolResult[];
   message?: string;
+  mode?: "suggest" | "compare";
 }) {
   return (
     <section className="space-y-4">
       <div>
-        <h3 className="text-sm font-semibold text-foreground">Results</h3>
+        <h3 className="text-sm font-semibold text-foreground">
+          {mode === "suggest" ? "Predicted schools" : "Results"}
+        </h3>
         {message ? (
           <p className="mt-0.5 text-xs text-muted-foreground">{message}</p>
         ) : null}
         <p className="mt-2 text-xs text-muted-foreground">
           Historical applications with similar characteristics had these
-          outcomes. This is decision support — not a guarantee of admission, and
+          outcomes. This is decision support not a guarantee of admission, and
           not proof of causation.
         </p>
       </div>

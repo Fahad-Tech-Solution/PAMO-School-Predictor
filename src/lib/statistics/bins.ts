@@ -278,7 +278,7 @@ function monthSpanCount(start: string, end: string): number {
 }
 
 /**
- * Count dates by UTC calendar month.
+ * Count dates by UTC calendar month (year + month timeline).
  * Fills empty months between min and max when the span is within
  * {@link DATE_MONTH_CONTIGUOUS_CAP}; otherwise returns sparse months with counts.
  */
@@ -307,5 +307,24 @@ export function countByMonth(dates: Date[]): ChartDatum[] {
   return orderedKeys.map((key) => ({
     label: formatMonthLabel(key),
     count: counts.get(key) ?? 0,
+  }));
+}
+
+/**
+ * Count dates by calendar month of year only (Jan–Dec).
+ * Combines the same month across all years (e.g. all Junes → one "Jun" bar).
+ * Always returns all 12 months so empty months show as 0.
+ */
+export function countByCalendarMonth(dates: Date[]): ChartDatum[] {
+  const counts = MONTH_SHORT.map(() => 0);
+
+  for (const date of dates) {
+    if (Number.isNaN(date.getTime())) continue;
+    counts[date.getUTCMonth()]! += 1;
+  }
+
+  return MONTH_SHORT.map((label, monthIndex) => ({
+    label,
+    count: counts[monthIndex]!,
   }));
 }

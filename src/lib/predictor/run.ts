@@ -7,7 +7,9 @@ import {
   compareSchoolEvidence,
   type SchoolEvidence,
 } from "@/lib/predictor/evidence";
+import { MAX_SUGGEST_RESULTS } from "@/lib/predictor/config";
 import {
+  loadActiveSchools,
   loadHistoricalApplicationsForSchools,
   loadSchoolsByIds,
 } from "@/lib/predictor/queries";
@@ -24,6 +26,7 @@ export type PredictorInput = {
   scienceGpa: number | null;
   pceHours: number | null;
   greScore: number | null;
+  /** Empty = suggest/rank across all active schools. */
   schoolIds: string[];
 };
 
@@ -38,10 +41,19 @@ export type PredictorSchoolResult = {
   rank: number;
 } & SchoolEvidence;
 
+export type PredictorRunResult = {
+  results: PredictorSchoolResult[];
+  mode: "suggest" | "compare";
+  scoredSchoolCount: number;
+};
+
 export async function runPredictor(
   input: PredictorInput,
-): Promise<PredictorSchoolResult[]> {
-  const schoolMetas = await loadSchoolsByIds(input.schoolIds);
+): Promise<PredictorRunResult> {
+  const suggestMode = input.schoolIds.length === 0;
+  const schoolMetas = suggestMode
+    ? await loadActiveSchools()
+    : await loadSchoolsByIds(input.schoolIds);
   const historical = await loadHistoricalApplicationsForSchools(
     schoolMetas.map((s) => s.id),
   );
@@ -99,8 +111,19 @@ export async function runPredictor(
 
   results.sort(compareSchoolEvidence);
 
-  return results.map((row, index) => ({
+  const ranked = results.map((row, index) => ({
     ...row,
     rank: index + 1,
   }));
+
+  const trimmed =
+    suggestMode && ranked.length > MAX_SUGGEST_RESULTS
+      ? ranked.slice(0, MAX_SUGGEST_RESULTS)
+      : ranked;
+
+  return {
+    results: trimmed,
+    mode: suggestMode ? "suggest" : "compare",
+    scoredSchoolCount: ranked.length,
+  };
 }

@@ -12,7 +12,11 @@ import {
 } from "react-hook-form";
 
 import { getSchoolsByIdsAction } from "@/actions/schools";
-import { formatDateInput } from "@/lib/applications/dates";
+import {
+  formatDateInput,
+  maskUsDateInput,
+  usDateInputError,
+} from "@/lib/applications/dates";
 import {
   GRE_SCORE_MAX,
   GRE_SCORE_MIN,
@@ -574,6 +578,8 @@ function DateField<T extends FieldValues>({
   label: string;
   description?: string;
 }) {
+  const { setError, clearErrors } = useFormContext<T>();
+
   return (
     <FormField
       control={control}
@@ -597,8 +603,19 @@ function DateField<T extends FieldValues>({
                 placeholder="mm/dd/yyyy"
                 autoComplete="off"
                 value={displayValue}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
+                onChange={(event) => {
+                  clearErrors(name);
+                  field.onChange(maskUsDateInput(event.target.value));
+                }}
+                onBlur={() => {
+                  field.onBlur();
+                  const message = usDateInputError(field.value);
+                  if (message) {
+                    setError(name, { type: "validate", message });
+                  } else {
+                    clearErrors(name);
+                  }
+                }}
                 name={field.name}
               />
             </FormControl>
@@ -624,25 +641,25 @@ function TimelineFields<T extends FieldValues>({
         control={control}
         name={"interviewAt" as Path<T>}
         label="Interview date"
-        description="Optional. Day of the interview (mm/dd/yyyy)."
+        description="Optional. Type digits only — slashes fill in as mm/dd/yyyy."
       />
       <DateField
         control={control}
         name={"resultsAt" as Path<T>}
         label="Results date"
-        description="Optional. When results were communicated (mm/dd/yyyy). Separate from waitlist/accepted stamps."
+        description="Optional. Type digits only — slashes fill in as mm/dd/yyyy. Separate from waitlist/accepted stamps."
       />
       <DateField
         control={control}
         name={"waitlistedAt" as Path<T>}
         label="Waitlisted date"
-        description="Optional (mm/dd/yyyy). Auto-fills when status becomes Waitlisted if left blank."
+        description="Optional. Type digits only — slashes fill in as mm/dd/yyyy. Auto-fills when status becomes Waitlisted if left blank."
       />
       <DateField
         control={control}
         name={"acceptedAt" as Path<T>}
         label="Accepted date"
-        description="Optional (mm/dd/yyyy). Auto-fills when status becomes Accepted if left blank."
+        description="Optional. Type digits only — slashes fill in as mm/dd/yyyy. Auto-fills when status becomes Accepted if left blank."
       />
     </div>
   );

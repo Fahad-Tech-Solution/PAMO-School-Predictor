@@ -12,21 +12,23 @@ import { ApplicationFields } from "@/components/applications/application-fields"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
-import type { Application, School } from "@/db/schema";
+import type { Applicant, Application, School } from "@/db/schema";
 import { formatDateInput } from "@/lib/applications/dates";
 import { statusToFormValue } from "@/lib/applications/status";
 import { applyFieldErrors } from "@/lib/forms/apply-field-errors";
 import { getStateLabel } from "@/lib/geo/us-states";
 import {
   updateApplicationSchema,
-  type ApplicationFieldsValues,
+  type UpdateApplicationValues,
 } from "@/lib/validation/application";
 
 export function ApplicationEditForm({
   application,
+  applicant,
   school,
 }: {
   application: Application;
+  applicant: Applicant;
   school: School;
 }) {
   const [pending, startTransition] = useTransition();
@@ -35,10 +37,13 @@ export function ApplicationEditForm({
   );
   const [serverFieldMessages, setServerFieldMessages] = useState<string[]>([]);
 
-  const form = useForm<ApplicationFieldsValues>({
+  const form = useForm<UpdateApplicationValues>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(updateApplicationSchema) as any,
     defaultValues: {
+      lastName: applicant.lastName ?? "",
+      firstName: applicant.firstName ?? "",
+      homeState: applicant.homeState as UpdateApplicationValues["homeState"],
       schoolId: application.schoolId,
       bcpGpa: application.bcpGpa ?? "",
       overallGpa: application.overallGpa ?? "",
@@ -54,7 +59,7 @@ export function ApplicationEditForm({
     },
   });
 
-  function onSubmit(values: ApplicationFieldsValues) {
+  function onSubmit(values: UpdateApplicationValues) {
     setServerState(null);
     setServerFieldMessages([]);
     form.clearErrors();
@@ -71,13 +76,11 @@ export function ApplicationEditForm({
 
   return (
     <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-4"
-      >
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <ApplicationFields
           control={form.control}
           layout="cards"
+          includeHomeState
           schoolDefaultLabel={`${school.name} · ${getStateLabel(school.state)}${
             school.isActive ? "" : " (inactive)"
           }`}

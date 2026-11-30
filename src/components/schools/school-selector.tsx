@@ -558,7 +558,7 @@ export function SchoolSelector(props: SchoolSelectorProps) {
       <p className="text-xs text-muted-foreground">
         {includeInactive
           ? "All schools load once, then filter instantly (includes inactive)."
-          : "All active schools load once, then filter instantly — no search API."}
+          : "All active schools load once, then filter instantly (no search API)."}
       </p>
 
       {multiple && selectedSchools.length > 0 ? (

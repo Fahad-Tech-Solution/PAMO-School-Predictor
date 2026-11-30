@@ -30,8 +30,8 @@ export function ResidencyPieChart({ data }: Props) {
 
   return (
     <ChartCard
-      title="Residency"
-      description="Derived from applicant home state vs school state."
+      title="Residency mix"
+      description="Share of applications that are in-state vs out-of-state (not acceptance rates)."
       summary={summary || undefined}
       empty={!hasData}
       emptyMessage="No residency data yet."

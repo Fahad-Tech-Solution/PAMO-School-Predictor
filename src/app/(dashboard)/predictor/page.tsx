@@ -11,8 +11,9 @@ export default async function PredictorPage() {
       <div>
         <h2 className="text-lg font-semibold text-primary">School Predictor</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Compare an anonymous candidate profile to similar historical
-          applications and review outcome evidence by school.
+          Enter a candidate profile to get suggested schools ranked by similar
+          historical outcomes — or optionally focus on a short school list to
+          compare.
         </p>
       </div>
 

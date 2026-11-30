@@ -67,7 +67,9 @@ export function PredictorForm() {
     (useWatch({ control: form.control, name: "schoolIds" }) as
       | string[]
       | undefined) ?? [];
-  const showGre = useSchoolsRequireGre(schoolIds, false);
+  const selectedRequireGre = useSchoolsRequireGre(schoolIds, false);
+  // Suggest-all: always offer GRE. Focus mode: only if a selected school needs it.
+  const showGre = schoolIds.length === 0 || selectedRequireGre;
 
   useEffect(() => {
     if (!showGre) {
@@ -86,47 +88,18 @@ export function PredictorForm() {
     });
   }
 
+  const suggestMode = schoolIds.length === 0;
   const academicsTitle = showGre ? "GPAs, PCE & GRE" : "GPAs & PCE";
   const academicsDescription = showGre
-    ? "Optional academics. GRE appears because a selected school requires it."
+    ? suggestMode
+      ? "Enter at least one value. GRE is optional and used when a school historically records it."
+      : "Optional academics. GRE appears because a selected school requires it."
     : "Optional academic inputs shared across the selected schools.";
 
   return (
     <div className="space-y-8">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <Card className="w-full overflow-visible bg-white">
-            <CardHeader className="border-b">
-              <CardTitle className="text-base font-semibold text-primary">
-                Schools to compare
-              </CardTitle>
-              <CardDescription>
-                Select 1–{MAX_SCHOOLS} schools. Active schools only for new
-                comparisons.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="overflow-visible pt-4">
-              <FormField
-                control={form.control}
-                name="schoolIds"
-                render={({ field }) => (
-                  <FormItem>
-                    <SchoolSelector
-                      multiple
-                      name="schoolIds"
-                      label=""
-                      value={(field.value as string[]) ?? []}
-                      onChange={(ids) =>
-                        field.onChange(ids.slice(0, MAX_SCHOOLS))
-                      }
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </CardContent>
-          </Card>
-
           <div className="grid gap-4 md:grid-cols-2">
             <Card className="overflow-visible bg-white">
               <CardHeader className="border-b">
@@ -246,6 +219,39 @@ export function PredictorForm() {
             </Card>
           </div>
 
+          <Card className="w-full overflow-visible bg-white">
+            <CardHeader className="border-b">
+              <CardTitle className="text-base font-semibold text-primary">
+                Focus schools (optional)
+              </CardTitle>
+              <CardDescription>
+                Leave empty to suggest and rank active schools from your
+                profile. Or select up to {MAX_SCHOOLS} schools to compare only
+                those.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="overflow-visible pt-4">
+              <FormField
+                control={form.control}
+                name="schoolIds"
+                render={({ field }) => (
+                  <FormItem>
+                    <SchoolSelector
+                      multiple
+                      name="schoolIds"
+                      label=""
+                      value={(field.value as string[]) ?? []}
+                      onChange={(ids) =>
+                        field.onChange(ids.slice(0, MAX_SCHOOLS))
+                      }
+                    />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+          </Card>
+
           {serverState && !serverState.ok ? (
             <Alert
               variant="destructive"
@@ -258,7 +264,13 @@ export function PredictorForm() {
 
           <div className="flex justify-end">
             <Button type="submit" disabled={pending}>
-              {pending ? "Comparing…" : "Run predictor"}
+              {pending
+                ? suggestMode
+                  ? "Suggesting…"
+                  : "Comparing…"
+                : suggestMode
+                  ? "Predict schools"
+                  : "Compare selected"}
             </Button>
           </div>
         </form>
@@ -268,6 +280,7 @@ export function PredictorForm() {
         <PredictorResults
           results={serverState.results}
           message={serverState.message}
+          mode={serverState.mode}
         />
       ) : null}
     </div>

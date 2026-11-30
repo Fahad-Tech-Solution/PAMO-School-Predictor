@@ -4,9 +4,11 @@ import { GpaDistributionChart } from "@/components/charts/gpa-distribution-chart
 import { GreDistributionChart } from "@/components/charts/gre-distribution-chart";
 import { OutcomeBarChart } from "@/components/charts/outcome-bar-chart";
 import { PceDistributionChart } from "@/components/charts/pce-distribution-chart";
+import { ResidencyAcceptanceCard } from "@/components/charts/residency-acceptance-card";
 import { ResidencyPieChart } from "@/components/charts/residency-pie-chart";
 import { WaitlistJourneyCard } from "@/components/charts/waitlist-journey-card";
 import type { SchoolStatistics } from "@/lib/statistics/school-stats";
+import { emptyResidencyAcceptance } from "@/lib/statistics/residency-acceptance";
 import { emptyWaitlistJourney } from "@/lib/statistics/waitlist-journey";
 
 type Props = {
@@ -27,6 +29,8 @@ export function SchoolStatisticsSection({ stats }: Props) {
     greScoreN: 0,
   };
   const waitlistJourney = stats.waitlistJourney ?? emptyWaitlistJourney;
+  const residencyAcceptance =
+    stats.residencyAcceptance ?? emptyResidencyAcceptance;
   const interviewDates = stats.interviewDates ?? [];
   const resultsDates = stats.resultsDates ?? [];
 
@@ -50,19 +54,20 @@ export function SchoolStatisticsSection({ stats }: Props) {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           <ResidencyPieChart data={stats.residency} />
+          <ResidencyAcceptanceCard stats={residencyAcceptance} />
           <OutcomeBarChart data={stats.outcomes} />
           <WaitlistJourneyCard stats={waitlistJourney} />
           <AttemptsBarChart data={stats.attempts} />
           <DateMonthBarChart
             title="Interview dates"
-            description="When interviews happened (by month)."
+            description="Interview counts by calendar month (Jan–Dec), combined across all years."
             data={interviewDates}
             emptyMessage="No interview dates recorded yet."
             barColor="var(--chart-1)"
           />
           <DateMonthBarChart
             title="Results dates"
-            description="When interview-cycle results were communicated (by month)."
+            description="Results counts by calendar month (Jan–Dec), combined across all years."
             data={resultsDates}
             emptyMessage="No results dates recorded yet."
             barColor="var(--chart-3)"
