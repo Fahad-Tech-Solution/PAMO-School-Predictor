@@ -100,7 +100,7 @@ export default async function ApplicationsPage({
           <h2 className="text-lg font-semibold text-primary">Applications</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Search by last name to find a record. Names are for admin lookup
-            only — not used in statistics or the predictor.
+            only not used in statistics or the predictor.
           </p>
         </div>
         {user.role === "ADMIN" ? (

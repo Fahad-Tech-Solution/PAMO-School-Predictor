@@ -240,7 +240,7 @@ export function ApplicationFilters({
         <p className="text-xs text-muted-foreground md:ml-auto">
           {pending
             ? "Loading page…"
-            : "Filters apply after a short pause (one server query). Rows stay paginated — not loaded all at once."}
+            : "Filters apply after a short pause (one server query). Rows stay paginated; not loaded all at once."}
         </p>
       </div>
     </div>

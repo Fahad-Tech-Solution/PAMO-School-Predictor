@@ -135,7 +135,7 @@ export async function ApplicantDetailContent({ id, isAdmin }: Props) {
             Add another application to a school
           </summary>
           <p className="mt-2 text-sm text-muted-foreground">
-            Creates a new school application for this same applicant — it does
+            Creates a new school application for this same applicant it does
             not update an existing row.
           </p>
           <div className="mt-4">

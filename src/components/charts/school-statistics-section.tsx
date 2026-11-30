@@ -41,7 +41,7 @@ export function SchoolStatisticsSection({ stats }: Props) {
         <p className="mt-0.5 text-xs text-muted-foreground">
           Historical applications for this school ({stats.totalApplications}{" "}
           total). Charts include counts, percentages, and averages where
-          available — not causal relationships. Applicant names are never
+          available; not causal relationships. Applicant names are never
           included.
         </p>
       </div>

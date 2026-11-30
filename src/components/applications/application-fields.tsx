@@ -556,7 +556,7 @@ function StatusField<T extends FieldValues>({
               })}
             </div>
             <FormDescription>
-              Unknown is stored as empty status — not the same as Not accepted.
+              Unknown is stored as empty status not the same as Not accepted.
               Select one option only.
             </FormDescription>
             <FormMessage />
@@ -641,25 +641,25 @@ function TimelineFields<T extends FieldValues>({
         control={control}
         name={"interviewAt" as Path<T>}
         label="Interview date"
-        description="Optional. Type digits only — slashes fill in as mm/dd/yyyy."
+        description="Optional. Type digits only slashes fill in as mm/dd/yyyy."
       />
       <DateField
         control={control}
         name={"resultsAt" as Path<T>}
         label="Results date"
-        description="Optional. Type digits only — slashes fill in as mm/dd/yyyy. Separate from waitlist/accepted stamps."
+        description="Optional. Type digits only slashes fill in as mm/dd/yyyy. Separate from waitlist/accepted stamps."
       />
       <DateField
         control={control}
         name={"waitlistedAt" as Path<T>}
         label="Waitlisted date"
-        description="Optional. Type digits only — slashes fill in as mm/dd/yyyy. Auto-fills when status becomes Waitlisted if left blank."
+        description="Optional. Type digits only slashes fill in as mm/dd/yyyy. Auto-fills when status becomes Waitlisted if left blank."
       />
       <DateField
         control={control}
         name={"acceptedAt" as Path<T>}
         label="Accepted date"
-        description="Optional. Type digits only — slashes fill in as mm/dd/yyyy. Auto-fills when status becomes Accepted if left blank."
+        description="Optional. Type digits only slashes fill in as mm/dd/yyyy. Auto-fills when status becomes Accepted if left blank."
       />
     </div>
   );

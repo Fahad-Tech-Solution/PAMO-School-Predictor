@@ -120,7 +120,7 @@ export function ApplicantHomeStateForm({ applicant }: { applicant: Applicant }) 
                 onChange={field.onChange}
               />
               <FormDescription>
-                Names are for admin lookup only — not used in statistics or the
+                Names are for admin lookup only not used in statistics or the
                 predictor.
               </FormDescription>
               <FormMessage />
